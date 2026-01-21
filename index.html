@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AgriGPT</title>
+  <style>
+    body {
+      background: #f4f9f4;
+      font-family: Arial;
+      display: flex;
+      justify-content: center;
+    }
+    #container {
+      width: 400px;
+      background: white;
+      margin-top: 40px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #b5d1b5;
+      padding: 20px;
+    }
+    #chatbox {
+      height: 400px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+    }
+    .user { background: #d1e7dd; padding: 8px; border-radius: 6px; margin: 5px; }
+    .bot  { background: #eee; padding: 8px; border-radius: 6px; margin: 5px; }
+    #input-bar {
+      display: flex;
+    }
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: green;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      margin-left: 5px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="container">
+  <h2>🌾 AgriGPT</h2>
+  <div id="chatbox"></div>
+
+  <div id="input-bar">
+    <input id="message" placeholder="Ask your farming doubt...">
+    <button onclick="send()">Send</button>
+  </div>
+</div>
+
+<script>
+async function send() {
+  let msg = document.getElementById("message").value;
+  if (!msg) return;
+
+  let chatbox = document.getElementById("chatbox");
+
+  // Display user message
+  chatbox.innerHTML += `<div class="user"><b>You:</b> ${msg}</div>`;
+
+  // Request to backend
+  let response = await fetch("http://localhost:5000/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: msg })
+  });
+
+  let data = await response.json();
+  let reply = data.reply;
+
+  // Display bot reply
+  chatbox.innerHTML += `<div class="bot"><b>AgriGPT:</b> ${reply}</div>`;
+  chatbox.scrollTop = chatbox.scrollHeight;
+
+  document.getElementById("message").value = "";
+}
+</script>
+
+</body>
+</html>
